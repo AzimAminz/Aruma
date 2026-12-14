@@ -47,7 +47,7 @@ export default function ProductCard({ p, eager = false, rv = true }: { p: Produc
   };
 
   return (
-    <Link href={`/produk/${p.slug}`} className="card" data-rv={rv || undefined}
+    <Link href={`/produk/${p.slug}`} prefetch={false} className="card" data-rv={rv || undefined}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setAlt(true); }}>
       <div className="card-img">
         <img ref={pic} src={img(p, 1, true)} alt={`${brandOf(p).name} ${p.name}`} loading={eager ? "eager" : "lazy"} width={600} height={750} />

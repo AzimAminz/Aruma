@@ -33,7 +33,7 @@ const VID_W = 1280, VID_H = 720;
 
 export function Hero() {
   const { t, lang } = useT();
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
     const r = root.current!;
@@ -98,7 +98,7 @@ export function Hero() {
           .to(".hx [data-in]", { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: "power2.out" }, 1.3);
 
         gsap.timeline({
-          scrollTrigger: { trigger: r, start: "top top", end: "+=120%", scrub: true, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: r.parentElement, start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
           defaults: { ease: "none" },
         })
           .to(st, { k: 1, ease: "power1.in", onUpdate: draw }, 0)
@@ -113,8 +113,12 @@ export function Hero() {
     return () => mm.revert();
   }, { scope: root, dependencies: [lang], revertOnUpdate: true });
 
+  // The outer section is taller than the screen and the hero sticks inside it
+  // (CSS sticky, handled by the browser) — smoother on phones than a JS pin,
+  // especially while the address bar collapses on the way down.
   return (
-    <section className="hx" ref={root}>
+    <section className="hx-wrap">
+    <div className="hx" ref={root}>
       <div className="hx-media">
         <div className="hx-arch">
           <div className="hx-film"><LazyVideo src="/video/botol.mp4" poster="/img/mood/botol-poster.webp" eager /></div>
@@ -141,6 +145,7 @@ export function Hero() {
         <p className="hx-logo">Aruma</p>
         <Link className="btn btn-ghost" href="/koleksi/semua">{t("hero_cta")}</Link>
       </div>
+    </div>
     </section>
   );
 }
@@ -153,20 +158,29 @@ export function BrandMarquee() {
   useLenis(({ velocity }) => { speed.current = 1 + Math.min(6, Math.abs(velocity) * 0.4); });
   useEffect(() => {
     if (reduce()) return;
-    const el = track.current!; let x = 0;
+    const el = track.current!; let x = 0, w = el.scrollWidth / 2, on = false;
     const tick = () => {
       x -= 0.6 * speed.current; speed.current += (1 - speed.current) * 0.06;
-      const w = el.scrollWidth / 2; if (-x >= w) x += w;
+      if (-x >= w) x += w;
       el.style.transform = `translate3d(${x}px,0,0)`;
     };
-    gsap.ticker.add(tick); return () => gsap.ticker.remove(tick);
+    // only run while on screen; measure the width once (and on resize), not every frame
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === on) return;
+      on = e.isIntersecting;
+      if (on) gsap.ticker.add(tick); else gsap.ticker.remove(tick);
+    });
+    io.observe(el);
+    const ro = new ResizeObserver(() => { w = el.scrollWidth / 2; });
+    ro.observe(el);
+    return () => { io.disconnect(); ro.disconnect(); gsap.ticker.remove(tick); };
   }, []);
   const names = BRANDS.map((b) => b.name);
   return (
     <section className="marquee" aria-label={t("a_brands")}>
       <div className="marquee-track" ref={track}>
         {[...names, ...names].map((n, i) => (
-          <Link key={i} href={`/jenama/${BRANDS[i % names.length].slug}`} tabIndex={i >= names.length ? -1 : 0}>{n}<i>✦</i></Link>
+          <Link key={i} href={`/jenama/${BRANDS[i % names.length].slug}`} prefetch={false} tabIndex={i >= names.length ? -1 : 0}>{n}<i>✦</i></Link>
         ))}
       </div>
     </section>
