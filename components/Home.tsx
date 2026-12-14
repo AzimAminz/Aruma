@@ -13,6 +13,7 @@ import LazyVideo from "./LazyVideo";
 import { IArrow, IShield, ITruck, IGift, IDrop, IPin } from "./Icons";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+ScrollTrigger.config({ ignoreMobileResize: true });
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Splits a word into masked letters for the rise-in animation.
@@ -36,15 +37,16 @@ export function Hero() {
 
   useGSAP(() => {
     const r = root.current!;
-    const media = r.querySelector<HTMLElement>(".hx-media")!;
-    const video = media.querySelector<HTMLVideoElement>("video")!;
+    const arch = r.querySelector<HTMLElement>(".hx-arch")!;
+    const film = r.querySelector<HTMLElement>(".hx-film")!;
+    const video = film.querySelector<HTMLVideoElement>("video")!;
     const ring = r.querySelector<HTMLElement>(".hx-ring")!;
     const mm = gsap.matchMedia();
 
     mm.add({ desk: "(min-width: 900px)", motion: "(prefers-reduced-motion: no-preference)" }, (ctx) => {
       const { desk, motion } = ctx.conditions as { desk: boolean; motion: boolean };
-      const g = { cx: 0, top: 0, bot: 0, w: 0, S: 1, W: 0, H: 0 };
-      const st = { i: motion ? 0 : 1, k: 0 }; // i: intro growth, k: scroll growth
+      const g = { ax: 0, ay: 0, cx: 0, cy: 0, bot: 0, S: 1 };
+      const st = { i: motion ? 0.15 : 1, k: 0 }; // i: intro growth from the base, k: scroll growth
 
       const measure = () => {
         const cs = getComputedStyle(document.documentElement);
@@ -63,26 +65,24 @@ export function Hero() {
         const cy = (top + bot) / 2, R = w / 2;
         // smallest even scale that lets the arch cover the whole screen
         const S = Math.max((2 * Math.max(cx, W - cx)) / w, cy / (cy - (top + R)), (H - cy) / (bot - cy)) * 1.03;
-        Object.assign(g, { cx, top, bot, w, S, W, H });
+        Object.assign(g, { ax: cx - w / 2, ay: top, cx, cy, bot, S });
+        arch.style.width = `${w}px`; arch.style.height = `${bot - top}px`; arch.style.borderRadius = `${R}px ${R}px 0 0`;
+        film.style.width = `${W}px`; film.style.height = `${H}px`;
         ring.style.cssText = `left:${cx - w / 2 - 14}px;top:${top - 14}px;width:${w + 28}px;height:${bot - top + 28}px;border-radius:${R + 14}px ${R + 14}px 0 0`;
         r.style.setProperty("--arch-l", `${cx - w / 2}px`);
-        r.style.setProperty("--arch-b", `${bot}px`);
         draw();
       };
 
-      // Arch path, grown from its base by `i`, then grown from its centre by S^k.
+      // Only transforms change per frame (GPU work, no repaint): the arch grows
+      // from its base by i, then from its centre by S^k, and the film inside gets
+      // the exact inverse so the bottle stays put while the window around it grows.
       const draw = () => {
-        const { cx, top, bot, w } = g;
-        const m = Math.pow(g.S, st.k), cy = (top + bot) / 2;
-        const i = Math.max(st.i, 0.0001);
-        const P = (x: number, y: number) => {
-          const ix = cx + (x - cx) * i, iy = bot + (y - bot) * i;
-          return [cx + (ix - cx) * m, cy + (iy - cy) * m];
-        };
-        const R = (w / 2) * i * m;
-        const [x0, b0] = P(cx - w / 2, bot), [x1] = P(cx + w / 2, bot), [, yA] = P(cx, top + w / 2);
-        const f = (n: number) => n.toFixed(1);
-        media.style.clipPath = `path("M${f(x0)} ${f(b0)} L${f(x0)} ${f(yA)} A${f(R)} ${f(R)} 0 0 1 ${f(x1)} ${f(yA)} L${f(x1)} ${f(b0)} Z")`;
+        const { ax, ay, cx, cy, bot } = g;
+        const m = Math.pow(g.S, st.k), i = st.i, s = i * m;
+        const tx = s * ax + m * (1 - i) * cx + (1 - m) * cx;
+        const ty = s * ay + m * (1 - i) * bot + (1 - m) * cy;
+        arch.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${s})`;
+        film.style.transform = `translate3d(${-tx / s}px,${-ty / s}px,0) scale(${1 / s})`;
       };
 
       measure();
@@ -91,7 +91,8 @@ export function Hero() {
       if (motion) {
         const delay = document.documentElement.classList.contains("loading") ? 2.3 : 0.25;
         gsap.timeline({ delay })
-          .to(st, { i: 1, duration: 1.8, ease: "expo.inOut", onUpdate: draw })
+          .to(arch, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0)
+          .to(st, { i: 1, duration: 1.8, ease: "expo.inOut", onUpdate: draw }, 0)
           .fromTo(video, { scale: 1.25 }, { scale: 1, duration: 2.4, ease: "expo.out" }, 0.2)
           .to(".hx .ch", { y: 0, duration: 1.2, stagger: 0.03, ease: "power4.out" }, 0.8)
           .to(".hx [data-in]", { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: "power2.out" }, 1.3);
@@ -104,6 +105,8 @@ export function Hero() {
           .to(".hx-copy", { x: -80, opacity: 0, duration: 0.45 }, 0)
           .to(".hx-ring, .hx-foot", { opacity: 0, duration: 0.25 }, 0)
           .fromTo(".hx-end", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.62);
+      } else {
+        arch.style.opacity = "1";
       }
       return () => ScrollTrigger.removeEventListener("refreshInit", measure);
     });
@@ -113,7 +116,9 @@ export function Hero() {
   return (
     <section className="hx" ref={root}>
       <div className="hx-media">
-        <LazyVideo src="/video/botol.mp4" poster="/img/mood/botol-poster.webp" eager />
+        <div className="hx-arch">
+          <div className="hx-film"><LazyVideo src="/video/botol.mp4" poster="/img/mood/botol-poster.webp" eager /></div>
+        </div>
       </div>
       <i className="hx-ring" data-in aria-hidden />
 

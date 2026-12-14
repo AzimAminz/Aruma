@@ -877,8 +877,10 @@ h1 em, h2 em, h3 em { color: inherit; font-weight: 300; }
 
 /* ===== Hero: arch film between two serif words ===== */
 .hx { --cream: #efe7da; position: relative; height: 100svh; min-height: 640px; margin-top: calc(var(--hd) * -1); overflow: hidden; background: #020203; color: var(--cream); }
-.hx-media { position: absolute; inset: 0; z-index: 1; clip-path: inset(100% 0 0 0); }
-.hx-media video { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 76% 40%; }
+.hx-media { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.hx-arch { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; backface-visibility: hidden; }
+.hx-film { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hx-film video { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 76% 40%; }
 .hx-ring { position: absolute; z-index: 2; border: 1px solid rgba(239, 231, 218, 0.22); border-bottom: 0; pointer-events: none; }
 .hx-copy { position: absolute; z-index: 3; left: var(--pad); top: 50%; transform: translateY(-50%); max-width: calc(var(--arch-l, 60vw) - var(--pad) - 40px); }
 .hx-k { margin: 0 0 28px; font-size: 10.5px; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(239, 231, 218, 0.6); }
@@ -897,6 +899,7 @@ h1 em, h2 em, h3 em { color: inherit; font-weight: 300; }
 @media (prefers-reduced-motion: no-preference) {
   .hx .ch { transform: translateY(115%); }
   .hx [data-in] { opacity: 0; }
+  .hx-arch { opacity: 0; }
 }
 @media (max-width: 899px) {
   .hx { min-height: 560px; }
