@@ -4,6 +4,9 @@ import { PRODUCTS, brandOf, productBySlug } from "@/lib/data";
 import ProductView from "@/components/ProductView";
 import { pLine } from "@/lib/data-en";
 
+// Static export: only the pre-built paths exist.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
 }

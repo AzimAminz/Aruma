@@ -6,6 +6,9 @@ import { CATEGORIES, PRODUCTS } from "@/lib/data";
 import { CATEGORIES_EN } from "@/lib/data-en";
 import { CatHead } from "@/components/Loc";
 
+// Static export: only the pre-built paths exist.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return Object.keys(CATEGORIES).map((kategori) => ({ kategori }));
 }

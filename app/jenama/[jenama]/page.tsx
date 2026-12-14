@@ -5,6 +5,9 @@ import Listing from "@/components/Listing";
 import { BRANDS, PRODUCTS, img } from "@/lib/data";
 import { BrandHeroText } from "@/components/Loc";
 
+// Static export: only the pre-built paths exist.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return BRANDS.map((b) => ({ jenama: b.slug }));
 }
