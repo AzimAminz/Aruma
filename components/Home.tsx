@@ -9,6 +9,7 @@ import { BRANDS, FAMILIES, PRODUCTS, Product, brandOf, img } from "@/lib/data";
 import { pLine } from "@/lib/data-en";
 import { useT, type Key } from "@/lib/i18n";
 import ProductCard, { Price } from "./ProductCard";
+import LazyVideo from "./LazyVideo";
 import { IArrow, IShield, ITruck, IGift, IDrop, IPin } from "./Icons";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -112,7 +113,7 @@ export function Hero() {
   return (
     <section className="hx" ref={root}>
       <div className="hx-media">
-        <video src="/video/botol.mp4" poster="/img/mood/botol-poster.webp" autoPlay muted loop playsInline preload="auto" />
+        <LazyVideo src="/video/botol.mp4" poster="/img/mood/botol-poster.webp" eager />
       </div>
       <i className="hx-ring" data-in aria-hidden />
 
@@ -282,7 +283,7 @@ export function Campaigns() {
         products={[P("chanel-no5"), P("chanel-coco-mademoiselle")]} href="/jenama/chanel" />
       <Campaign id="malam" dark flip kicker={t("camp_night_k")} title={<>{t("camp_night_t1")} <em>{t("camp_night_t2")}</em></>}
         text={t("camp_night_p")}
-        media={<video src="/video/rak.mp4" poster="/img/mood/rak-poster.webp" autoPlay muted loop playsInline preload="none" />}
+        media={<LazyVideo src="/video/rak.mp4" poster="/img/mood/rak-poster.webp" />}
         products={[P("ysl-black-opium"), P("rabanne-1-million"), P("dior-fahrenheit")]} href="/koleksi/semua?masa=malam" />
     </>
   );
@@ -380,7 +381,7 @@ export function Visit() {
   const { t } = useT();
   return (
     <section className="visit">
-      <video src="/video/kedai.mp4" poster="/img/mood/kedai-poster.webp" autoPlay muted loop playsInline preload="none" />
+      <LazyVideo src="/video/kedai.mp4" poster="/img/mood/kedai-poster.webp" />
       <div className="visit-card" data-rv>
         <h2>{t("visit_t1")} <em>{t("visit_t2")}</em></h2>
         <p><IPin /> Jalan Telawi 3, Bangsar Baru, 59100 Kuala Lumpur</p>

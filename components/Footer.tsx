@@ -1,4 +1,5 @@
 "use client";
+import { IArrow } from "./Icons";
 import Link from "next/link";
 import { useState } from "react";
 import { Logo } from "./Header";
@@ -20,7 +21,7 @@ export default function Footer() {
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); setDone(true); }}>
               <input type="email" required placeholder={t("ft_email")} aria-label={t("f_email")} />
-              <button className="btn btn-light">{t("ft_subscribe")}</button>
+              <button className="ft-sub">{t("ft_subscribe")} <IArrow /></button>
             </form>
           )}
         </div>

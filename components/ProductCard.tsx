@@ -34,6 +34,7 @@ export default function ProductCard({ p, eager = false, rv = true }: { p: Produc
   const liked = mounted && wish.includes(p.slug);
   const pic = useRef<HTMLImageElement>(null);
   const [busy, setBusy] = useState(false);
+  const [alt, setAlt] = useState(false); // the second photo only loads once a mouse hovers the card
 
   const quick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -46,10 +47,11 @@ export default function ProductCard({ p, eager = false, rv = true }: { p: Produc
   };
 
   return (
-    <Link href={`/produk/${p.slug}`} className="card" data-rv={rv || undefined}>
+    <Link href={`/produk/${p.slug}`} className="card" data-rv={rv || undefined}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") setAlt(true); }}>
       <div className="card-img">
         <img ref={pic} src={img(p, 1, true)} alt={`${brandOf(p).name} ${p.name}`} loading={eager ? "eager" : "lazy"} width={600} height={750} />
-        {p.images > 1 && <img className="card-alt" src={img(p, 2, true)} alt="" loading="lazy" width={600} height={750} />}
+        {alt && p.images > 1 && <img className="card-alt" src={img(p, 2, true)} alt="" decoding="async" width={600} height={750} />}
         <div className="card-tags">
           {p.sale && <span className="tag tag-sale">−{p.sale}%</span>}
           {p.tag && <span className="tag">{t(p.tag === "BARU" ? "tag_BARU" : "tag_TERLARIS")}</span>}

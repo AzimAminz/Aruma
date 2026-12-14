@@ -125,7 +125,7 @@ p { margin: 0; }
 .promo-track span::before { content: "✦"; margin-right: 72px; opacity: 0.5; }
 @keyframes promo { to { transform: translateX(-50%); } }
 
-.hd { position: sticky; top: 0; z-index: 60; background: rgba(244, 238, 229, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); transition: transform 0.5s var(--ease), background 0.4s, color 0.4s, border-color 0.4s; }
+.hd { position: sticky; top: 0; z-index: 60; background: rgba(244, 238, 229, 0.97); border-bottom: 1px solid var(--line); transition: transform 0.5s var(--ease), background 0.4s, color 0.4s, border-color 0.4s; }
 .hd.over { background: transparent; color: #fff; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hd.hide { transform: translateY(-100%); }
 .hd-row { height: var(--hd); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 32px; }
@@ -226,17 +226,8 @@ p { margin: 0; }
 .mini em { font-style: normal; font-size: 13px; }
 
 /* Home: hero */
-.hero { position: relative; height: calc(100svh - var(--promo)); min-height: 560px; margin-top: calc(var(--hd) * -1); color: #fff; overflow: hidden; background: var(--ink); }
-.hero-media { position: absolute; inset: 0; overflow: hidden; }
-.hero-media video { width: 100%; height: 100%; object-fit: cover; }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 16, 12, 0.45) 0%, rgba(20, 16, 12, 0) 30%, rgba(20, 16, 12, 0.1) 55%, rgba(20, 16, 12, 0.7) 100%); }
-.hero-copy { position: absolute; left: 0; right: 0; bottom: clamp(36px, 7vh, 80px); }
-.hero h1 { font-size: clamp(3rem, 8.4vw, 8.6rem); line-height: 0.95; max-width: 13ch; }
-.hero h1 em { color: #f3d9c4; }
 .ln { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .ln > span { display: inline-block; }
-.hero-sub { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 28px; flex-wrap: wrap; }
-.hero-sub p { max-width: 38ch; font-size: 16px; color: rgba(255, 255, 255, 0.86); }
 .ctas { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* Brand marquee */
@@ -696,8 +687,6 @@ body:has(.co) .promo, body:has(.co) .hd, body:has(.co) .ft { display: none; }
   .hd-icons > * { width: 36px; }
   .logo span { font-size: 26px; }
 
-  .hero { min-height: 520px; }
-  .hero-sub { flex-direction: column; align-items: flex-start; gap: 18px; }
   .fam-track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .fam { width: 78vw; flex: none; scroll-snap-align: start; }
   .camp, .camp.flip { grid-template-columns: 1fr; min-height: 0; }
@@ -783,7 +772,6 @@ body { font-weight: 300; font-size: 14.5px; letter-spacing: 0.01em; }
 b, strong { font-weight: 500; }
 h1, h2, h3, .serif { font-weight: 300; letter-spacing: 0; line-height: 1.02; }
 h1 em, h2 em, h3 em { color: inherit; font-weight: 300; }
-.hero h1 em { color: #fff; }
 
 .kicker, .card-brand, .mini small, .li-info small, .pdp-brand, .sizes legend, .fam-n, .ft-cols h4, .mega-cols h4 { font-size: 10.5px; letter-spacing: 0.26em; font-weight: 400; text-transform: uppercase; }
 
@@ -826,8 +814,6 @@ h1 em, h2 em, h3 em { color: inherit; font-weight: 300; }
 .sec, .rail-sec, .quiz, .fams { padding-block: clamp(90px, 11vw, 160px); }
 .sec-head h2, .rail-sec h2 { font-size: clamp(2.6rem, 5vw, 4.6rem); }
 .sec-head.row { align-items: baseline; }
-.hero h1 { font-size: clamp(3.6rem, 9.6vw, 10rem); line-height: 0.9; max-width: none; }
-.hero-sub { margin-top: 34px; }
 .marquee { padding-block: 30px; }
 .marquee-track a { font-size: clamp(26px, 3vw, 40px); font-weight: 300; letter-spacing: 0.04em; gap: 56px; padding-right: 56px; }
 .marquee-track i { font-size: 10px; color: var(--muted); }
@@ -879,12 +865,10 @@ h1 em, h2 em, h3 em { color: inherit; font-weight: 300; }
   .card-add { height: 40px; font-size: 9.5px; }
   .card-add::after { content: none; }
   .card-add span { display: inline; }
-  .hero h1 { font-size: 3.6rem; }
   .visit-card { padding: 30px; }
 }
 .camp.dark h2 em { color: inherit; } .quiz-steps i.on { background: var(--ink); }
 /* Hero lines: room for descenders so y/g are not clipped by overflow:hidden */
-.hero h1 { line-height: 1; }
 .ln { padding-block: 0.04em 0.2em; margin-bottom: -0.16em; }
 /* Sale price follows the text colour of its block (light on dark sections) */
 .price .sale, .pdp-price .sale { color: inherit; }
@@ -901,7 +885,7 @@ h1 em, h2 em, h3 em { color: inherit; font-weight: 300; }
 .hx-h { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(3.4rem, 6.6vw, 8rem); line-height: 0.95; letter-spacing: -0.01em; color: var(--cream); }
 .hx-h em { font-style: italic; color: #cbb592; }
 .hx .ln { display: block; overflow: hidden; padding: 0.03em 0.04em 0.16em; margin-bottom: -0.13em; }
-.hx .ch { display: inline-block; will-change: transform; }
+.hx .ch { display: inline-block; }
 .hx-cta { display: inline-flex; margin-top: 44px; color: var(--cream); font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; }
 .hx-foot { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: calc(var(--promo) + 26px); display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(239, 231, 218, 0.55); }
 .hx-scroll { display: inline-flex; align-items: center; gap: 14px; }
@@ -944,3 +928,20 @@ h1 em, h2 em, h3 em { color: inherit; font-weight: 300; }
    loader unmounted by then, so the logo never flashes on reload. */
 .ld-in { animation: ldin 0.5s 0.7s both; }
 @keyframes ldin { from { opacity: 0; } to { opacity: 1; } }
+
+/* Grid columns must be allowed to shrink below their content (e.g. the
+   scrollable thumbnail row on phones), otherwise the page scrolls sideways. */
+.pdp > *, .pdp-gallery > *, .cart-grid > *, .co-grid > *, .store > *, .help > *, .auth > * { min-width: 0; }
+.pdp-thumbs { min-width: 0; max-width: 100%; }
+body { overflow-x: clip; }
+.pdp-buy > * { flex: none; }
+.pdp-buy .grow { flex: 1; min-width: 0; }
+@media (max-width: 520px) {
+  .pdp-buy .grow { padding: 0 12px; letter-spacing: 0.14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Newsletter: a quiet text button instead of a big white box */
+.ft-news form { align-items: center; }
+.ft-sub { flex: none; display: inline-flex; align-items: center; gap: 10px; padding: 10px 0 10px 12px; color: var(--bg); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; transition: gap 0.3s var(--ease), opacity 0.3s; }
+.ft-sub:hover { gap: 16px; }
+.ft-sub svg { width: 14px; height: 14px; }
