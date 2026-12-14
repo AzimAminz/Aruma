@@ -110,13 +110,13 @@ export function Hero() {
           clearTimeout(safety);
           safety = setTimeout(() => { auto = false; }, 2200);
           lenis.scrollTo(y, {
-            duration: 1.6, lock: true, force: true,
+            duration: touch ? 1.3 : 1.6, lock: true, force: true,
             easing: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
             onComplete: () => { auto = false; clearTimeout(safety); },
           });
         };
 
-        gsap.timeline({
+        const heroTl = gsap.timeline({
           scrollTrigger: {
             trigger: r.parentElement, start: 0, end: "bottom bottom", scrub: true, invalidateOnRefresh: true,
             // wheel / trackpad: Lenis glides with input locked
@@ -135,6 +135,34 @@ export function Hero() {
           .to(".hx-copy", { x: -80, opacity: 0, duration: 0.45 }, 0)
           .to(".hx-ring, .hx-foot", { opacity: 0, duration: 0.25 }, 0)
           .fromTo(".hx-end", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.62);
+
+        // Touch: react to the first few pixels of a swipe instead of waiting for
+        // it to finish. Inside the hero the native pan is cancelled on the very
+        // first touchmove and Lenis plays the glide instead.
+        if (touch) {
+          let y0 = 0, decided = false;
+          const start = (e: TouchEvent) => { y0 = e.touches[0].clientY; decided = false; };
+          const move = (e: TouchEvent) => {
+            const end = heroTl.scrollTrigger!.end, y = window.scrollY;
+            const dy = y0 - e.touches[0].clientY; // > 0: finger goes up, page should go down
+            if (auto) { if (e.cancelable) e.preventDefault(); return; }
+            const inHero = y < end - 4, atEnd = !inHero && y <= end + 4;
+            if (inHero) {
+              if (y <= 1 && dy < 0) return;            // top of page: leave pull-to-refresh alone
+              if (e.cancelable) e.preventDefault();
+              if (!decided && Math.abs(dy) > 6) { decided = true; glide(dy > 0 ? end : 0); }
+            } else if (atEnd && dy < 0) {
+              if (e.cancelable) e.preventDefault();
+              if (!decided && dy < -6) { decided = true; glide(0); }
+            }
+          };
+          window.addEventListener("touchstart", start, { passive: true });
+          window.addEventListener("touchmove", move, { passive: false });
+          ctx.add(() => () => {
+            window.removeEventListener("touchstart", start);
+            window.removeEventListener("touchmove", move);
+          });
+        }
       } else {
         arch.style.opacity = "1";
       }
