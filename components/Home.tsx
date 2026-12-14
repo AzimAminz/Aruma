@@ -34,6 +34,8 @@ const VID_W = 1280, VID_H = 720;
 export function Hero() {
   const { t, lang } = useT();
   const root = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<ReturnType<typeof useLenis>>(undefined);
+  lenisRef.current = useLenis();
 
   useGSAP(() => {
     const r = root.current!;
@@ -97,8 +99,36 @@ export function Hero() {
           .to(".hx .ch", { y: 0, duration: 1.2, stagger: 0.03, ease: "power4.out" }, 0.8)
           .to(".hx [data-in]", { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: "power2.out" }, 1.3);
 
+        // One flick plays the whole transition: scrolling down inside the hero
+        // glides to its end, scrolling up glides back to the top.
+        const touch = matchMedia("(pointer: coarse)").matches;
+        let auto = false, safety: ReturnType<typeof setTimeout> | undefined;
+        const glide = (y: number) => {
+          const lenis = lenisRef.current;
+          if (!lenis) return;
+          auto = true;
+          clearTimeout(safety);
+          safety = setTimeout(() => { auto = false; }, 2200);
+          lenis.scrollTo(y, {
+            duration: 1.6, lock: true, force: true,
+            easing: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+            onComplete: () => { auto = false; clearTimeout(safety); },
+          });
+        };
+
         gsap.timeline({
-          scrollTrigger: { trigger: r.parentElement, start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: r.parentElement, start: 0, end: "bottom bottom", scrub: true, invalidateOnRefresh: true,
+            // wheel / trackpad: Lenis glides with input locked
+            onUpdate: (self) => {
+              if (touch || auto) return;
+              const p = self.progress;
+              if (self.direction === 1 && p > 0.001 && p < 0.97) glide(self.end);
+              else if (self.direction === -1 && p < 0.999 && p > 0.03) glide(0);
+            },
+            // touch: wait for the finger and its momentum, then glide the rest of the way
+            snap: touch ? { snapTo: [0, 1], directional: true, delay: 0.05, duration: { min: 0.6, max: 1.4 }, ease: "power2.inOut", inertia: false } : undefined,
+          },
           defaults: { ease: "none" },
         })
           .to(st, { k: 1, ease: "power1.in", onUpdate: draw }, 0)
